@@ -1,0 +1,11 @@
+# Challenge data and prediction files are unpublished and stay out of Git
+data
+data/
+out/
+*.h5ad
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+veckit/
+.pytest_cache/

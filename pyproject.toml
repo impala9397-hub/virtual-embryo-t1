@@ -1,0 +1,20 @@
+[project]
+name = "vec-t1"
+version = "0.1.0"
+description = "On/off mean retargeting for single-cell forecasts, and the TeamDino Task 1 pipeline (Virtual Embryo Challenge 2026)"
+requires-python = ">=3.12,<3.13"
+# Versions of the environment that built our c7 file (the SHA-256 only matches with the same versions)
+dependencies = [
+  "numpy==2.5.4",
+  "scipy==1.18.1",
+  "pandas==3.1.1",
+  "anndata==0.13.4",
+  "scikit-learn==1.9.1",
+  "pyarrow==26.0.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
