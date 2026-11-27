@@ -1,0 +1,12 @@
+reference: the 8.5 sample. limits: value 6.26, single-gene share 0.063
+cells            alpha max value  top share  cells>ceiling  cells>share    gene list   verdict
+real 9.5 cells              5.97      0.039              0            0           28   pass
+add                  1      5.68      0.029              0            0            0   pass
+switch, no cap       1      5.75      0.031              0            0            0   pass
+switch, cap          1      5.75      0.031              0            0            0   pass
+add                  2      5.66      0.029              0            0            0   pass
+switch, no cap       2      5.71      0.030              0            0            0   pass
+switch, cap          2      5.72      0.030              0            0            0   pass
+add                  4      5.90      0.036              0            0            4   pass
+switch, no cap       4      6.99      0.109             11            7          117   FAIL
+switch, cap          4      5.63      0.028              0            0            0   pass

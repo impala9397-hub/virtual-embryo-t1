@@ -49,3 +49,22 @@ def test_cap_stops_values_no_real_cell_has():
 def test_same_seed_same_output():
     X = sparse_cells(); target = X.mean(0) * 1.2
     assert np.array_equal(retarget_mean(X, target, seed=3, cap=True), retarget_mean(X, target, seed=3, cap=True))
+
+
+def test_value_check_passes_real_cells_and_catches_a_spike():
+    from vec_t1.value_check import check_values
+    rng = np.random.default_rng(0)
+    ref = np.log1p(rng.poisson(2.0, size=(200, 50)) * (rng.random((200, 50)) < 0.4)).astype(np.float32)
+    other = np.log1p(rng.poisson(2.0, size=(200, 50)) * (rng.random((200, 50)) < 0.4)).astype(np.float32)
+    assert check_values(other, ref)["ok"]                      # a second draw of real-like cells passes
+    bad = other.copy(); bad[3, 7] = np.log1p(10000.0)          # one gene takes the whole cell
+    r = check_values(bad, ref)
+    assert not r["ok"] and r["over_ceiling_cells"] == 1 and r["over_share_cells"] == 1
+    assert r["worst_genes"][0]["gene"] == "7"
+
+
+def test_value_check_reports_bad_numbers():
+    from vec_t1.value_check import check_values
+    ref = np.ones((5, 4), np.float32); pred = ref.copy(); pred[0, 0] = -1.0; pred[1, 1] = np.nan
+    r = check_values(pred, ref)
+    assert r["negative"] == 1 and r["non_finite"] == 1 and not r["ok"]

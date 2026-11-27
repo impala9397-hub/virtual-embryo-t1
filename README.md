@@ -113,6 +113,54 @@ one already seen for that gene; the mean then stops short of the target instead 
 
 `cap` defaults to `False` only so the c7 file below is reproduced bit for bit. Use `cap=True`.
 
+## Check a prediction for impossible values
+
+The pitfall above is easy to miss: the file is valid, the mean is right, and one cell holds a value no real
+cell has. `scripts/check_values.py` looks for this before you upload. It needs only your prediction and a file
+of real cells with the same normalisation (the stage you predict from). No target data is used.
+
+```bash
+uv run python scripts/check_values.py --pred my_prediction.h5ad --ref released_stage.h5ad
+```
+
+The verdict rests on two limits taken from the reference cells themselves:
+
+- **ceiling**: a value above the largest value of any gene in the reference, plus 0.5 on the log scale;
+- **top share**: one gene takes more than twice the largest share of a cell's total seen in any reference cell.
+
+The exit code is 1 when either is broken, so the script can gate a pipeline. It also lists genes that sit far
+above their own reference maximum. That list is for reading, not a verdict, and the demo shows why:
+
+```bash
+uv run python demo/value_check_demo.py --samples veckit/data
+```
+
+```
+reference: the 8.5 sample. limits: value 6.26, single-gene share 0.063
+cells            alpha max value  top share  cells>ceiling  cells>share    gene list   verdict
+real 9.5 cells              5.97      0.039              0            0           28   pass
+add                  1      5.68      0.029              0            0            0   pass
+switch, no cap       1      5.75      0.031              0            0            0   pass
+switch, cap          1      5.75      0.031              0            0            0   pass
+add                  4      5.90      0.036              0            0            4   pass
+switch, no cap       4      6.99      0.109             11            7          117   FAIL
+switch, cap          4      5.63      0.028              0            0            0   pass
+```
+
+(alpha 2 rows are in `results/value_check_demo.txt`; all pass.)
+
+- Real 9.5 cells pass, although 28 of their values are far above the 8.5 maximum of that gene. These are
+  mostly haemoglobin genes (`Hbb-y`, `Hba-x`) that really do switch on between the two stages. A check that
+  compared gene by gene would wrongly reject real biology, which is why that list is not part of the verdict.
+- At the shift the data supports (alpha 1 and 2) every method passes. The check is not a reason to distrust a
+  moderate shift.
+- When the target overshoots (alpha 4), the uncapped switch fails: 11 cells go above the ceiling and the
+  largest single-gene share triples. `cap=True` stays inside the limits at every alpha.
+
+Limits of the check: it finds extreme single values, not wrong biology in general. A prediction can pass and
+still be a poor forecast. The limits come from 150 reference cells here; with more reference cells they
+become tighter.
+
 ## Where it came from: our Task 1 pipeline
 
 Task 1 gives single-cell RNA at E8.5, E9.5 and E10.5 and asks for the cell population at a hidden E12.5.
